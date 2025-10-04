@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
 
 export async function signup(formData: FormData) {
   console.log("--- Running signup server action ---");
@@ -17,6 +16,8 @@ export async function signup(formData: FormData) {
   console.log("Form data:", data);
 
   const { error } = await supabase.auth.signUp(data);
+
+  console.log("DONE SIGNUP");
 
   if (error) {
     throw new Error(error.message);
