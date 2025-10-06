@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 export async function signup(formData: FormData) {
   console.log("--- Running signup server action ---");
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const data = {
     email: formData.get("email") as string,
@@ -18,22 +18,19 @@ export async function signup(formData: FormData) {
   const { error } = await supabase.auth.signUp(data);
 
   console.log("DONE SIGNUP");
-
   if (error) {
-    throw new Error(error.message);
     console.error("Sign up error:", error);
-    redirect("/error");
+    // Redirect to an error page with a more informative message
+    return redirect(`/error?message=${encodeURIComponent(error.message)}`);
   }
 
   revalidatePath("/", "layout");
   redirect("/signin");
-  console.log("Sign up successful, redirecting...");
-  redirect("/");
 }
 
 export async function signin(formData: FormData) {
   console.log("--- Running signin server action ---");
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const data = {
     email: formData.get("email") as string,
@@ -45,9 +42,8 @@ export async function signin(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword(data);
 
   if (error) {
-    throw new Error(error.message);
     console.error("Sign in error:", error);
-    redirect("/error");
+    return redirect(`/error?message=${encodeURIComponent(error.message)}`);
   }
 
   revalidatePath("/", "layout");
@@ -56,7 +52,7 @@ export async function signin(formData: FormData) {
 }
 
 export async function signout() {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   let { error } = await supabase.auth.signOut();
 

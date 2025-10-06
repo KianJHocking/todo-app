@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   redirectTo.searchParams.delete("type");
 
   if (token_hash && type) {
-    const supabase = createClient();
+    const supabase = await createClient();
 
     const { error } = await supabase.auth.verifyOtp({
       type,
@@ -27,4 +27,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(redirectTo);
     }
   }
+
+  // return the user to an error page with a generic message
+  redirectTo.pathname = "/error";
+  redirectTo.searchParams.set(
+    "message",
+    "Could not verify OTP. The link may have expired.",
+  );
+  return NextResponse.redirect(redirectTo);
 }

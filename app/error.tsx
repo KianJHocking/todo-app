@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useSearchParams } from "next/navigation";
 
 export default function Error({
   error,
@@ -10,6 +11,9 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const searchParams = useSearchParams();
+  const errorMessage = searchParams.get("message");
+
   return (
     <main className="min-h-screen bg-gray-100 dark:bg-gray-800 flex items-center justify-center px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8 text-center">
@@ -19,7 +23,7 @@ export default function Error({
             Oops! Something went wrong.
           </h2>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Error: {error.message}
+            Error: {errorMessage || error.message}
           </p>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             Digest: {error.digest}
@@ -41,7 +45,7 @@ export default function Error({
   );
 }
 
-function AlertCircleIcon(props: any) {
+function AlertCircleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       {...props}
