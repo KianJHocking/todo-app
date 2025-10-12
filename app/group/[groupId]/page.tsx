@@ -4,6 +4,8 @@ import { createClient } from "@/utils/supabase/server";
 import Todos from "@/components/todos/todos";
 import ClearActions from "@/components/todos/clear-actions";
 import SignOutButton from "@/components/auth/signout-button";
+import GroupSelector from "@/components/todos/GroupSelector"; // This path is correct
+import AddGroup from "@/components/groups/AddGroup";
 
 export default async function GroupPage({
   params,
@@ -12,13 +14,23 @@ export default async function GroupPage({
 }) {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.auth.getUser();
+  const { data: { user }, error } = await supabase.auth.getUser();
 
-  if (error || !data?.user) {
+  if (error || !user) {
     redirect("/signin");
   }
 
   const groupId = parseInt(params.groupId, 10);
+
+  // Fetch all groups for the selector
+  const { data: groups, error: groupsError } = await supabase
+    .from("groups")
+    .select("*")
+    .eq("user_id", user.id);
+
+  if (groupsError) {
+    console.error("Error fetching groups:", groupsError.message);
+  }
 
   const { data: todos, error: todosError } = await supabase
     .from("todos")
@@ -34,8 +46,10 @@ export default async function GroupPage({
     <main className="min-h-screen flex flex-col gap-4 items-center justify-center">
       <div className="flex flex-col max-w-2xl border rounded-lg shadow-lg p-4">
         <div className="flex items-center gap-4 pb-4">
-          <CheckCircleIcon className="h-8 w-8 text-gray-500 dark:text-gray-400" />
-          <h1 className="font-semibold text-2xl">Todos</h1>
+          {groups && groups.length > 0 && (
+            <GroupSelector groups={groups} currentGroupId={groupId} />
+          )}
+          <AddGroup />
         </div>
         <Todos todos={todos ?? []} groupId={groupId} />
         <ClearActions />

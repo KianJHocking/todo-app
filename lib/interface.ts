@@ -7,3 +7,10 @@ export interface Todo {
   is_pending?: boolean;
   group_id?: number;
 }
+
+export interface Group {
+  id: number;
+  user_id: string;
+  name: string;
+  created_at: string;
+}

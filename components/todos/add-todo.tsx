@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useTransition } from "react";
 import TextareaAutosize from "react-textarea-autosize";
-import { addTodo } from "@/actions/todos/actions";
+import { addTodo } from "@/actions/todos/actions.ts";
 
 export default function AddTodo({
   addOptimisticTodo,

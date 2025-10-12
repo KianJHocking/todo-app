@@ -29,3 +29,68 @@ export async function addTodo(formData: FormData, groupId: number) {
     }
   }
 }
+
+export async function editTodo(todo: Todo) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { error } = await supabase
+    .from("todos")
+    .update({ task: todo.task })
+    .eq("id", todo.id)
+    .eq("user_id", user?.id)
+    .select();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/group/${todo.group_id}`);
+}
+
+export async function deleteTodo(id: number, groupId: number) {
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("todos").delete().eq("id", id);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/group/${groupId}`);
+}
+
+export async function deleteCompletedTodos(groupId: number) {
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("todos")
+    .delete()
+    .eq("is_complete", true)
+    .eq("group_id", groupId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/group/${groupId}`);
+}
+
+export async function onCheckChange(todo: Todo) {
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("todos")
+    .update({ is_complete: !todo?.is_complete })
+    .eq("id", todo?.id)
+    .select();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/group/${todo.group_id}`);
+}
