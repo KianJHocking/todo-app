@@ -5,4 +5,5 @@ export interface Todo {
   is_complete: boolean;
   inserted_at: string;
   is_pending?: boolean;
+  group_id?: number;
 }

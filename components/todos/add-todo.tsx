@@ -6,8 +6,10 @@ import { addTodo } from "@/actions/todos/actions";
 
 export default function AddTodo({
   addOptimisticTodo,
+  groupId,
 }: {
   addOptimisticTodo: (action: string) => void;
+  groupId: number;
 }) {
   const [task, setTask] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -27,7 +29,7 @@ export default function AddTodo({
         // Create FormData and call the server action.
         const formData = new FormData();
         formData.append("task", task);
-        addTodo(formData);
+        addTodo(formData, groupId);
 
         // Clear the input field.
         setTask("");
