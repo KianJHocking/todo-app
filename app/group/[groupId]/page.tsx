@@ -21,7 +21,9 @@ export default async function GroupPage({ params }: PageProps) {
     redirect("/signin");
   }
 
-  const groupId = parseInt(params.groupId, 10);
+  const awaited_params = await params;
+
+  const groupId = parseInt(awaited_params.groupId, 10);
 
   // Fetch all groups for the selector
   const { data: groups, error: groupsError } = await supabase
