@@ -3,5 +3,6 @@ export interface Todo {
   user_id: string;
   task: string;
   is_complete: boolean;
-  inserted_at: Date;
+  inserted_at: string;
+  is_pending?: boolean;
 }

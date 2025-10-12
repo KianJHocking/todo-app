@@ -1,28 +1,50 @@
 "use client";
 
-import { useRef } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { Input } from "@/components/ui/input";
 import { addTodo } from "@/actions/todos/actions";
 
-export default function AddTodo() {
-  const ref = useRef<HTMLFormElement>(null);
+export default function AddTodo({
+  addOptimisticTodo,
+}: {
+  addOptimisticTodo: (action: string) => void;
+}) {
+  const [task, setTask] = useState("");
+  const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    // Don't do anything if the input is empty.
+    if (task.trim() === "") {
+      return;
+    }
+
+    // Set a timeout to create the todo after the user stops typing.
+    const debounceTimeout = setTimeout(() => {
+      startTransition(() => {
+        // Optimistically add the todo to the UI.
+        addOptimisticTodo(task);
+
+        // Create FormData and call the server action.
+        const formData = new FormData();
+        formData.append("task", task);
+        addTodo(formData);
+
+        // Clear the input field.
+        setTask("");
+      });
+    }, 1000); // 1-second delay
+
+    // This cleanup function runs every time the `task` state changes,
+    // resetting the timer.
+    return () => clearTimeout(debounceTimeout);
+  }, [task, addOptimisticTodo]);
 
   return (
-    <form
-      className="flex outline-none items-center"
-      ref={ref}
-      action={async (formData) => {
-        await addTodo(formData);
-        ref.current?.reset();
-      }}
-    >
-      <Input
-        id="task"
-        className="p-0 border-none focus-visible:ring-transparent"
-        name="task"
-        placeholder="Add new task"
-        required
-      />
-    </form>
+    <Input
+      value={task}
+      onChange={(e) => setTask(e.target.value)}
+      placeholder="Add new task"
+      className="w-full p-0 bg-transparent border-none focus-visible:ring-transparent"
+    />
   );
 }
