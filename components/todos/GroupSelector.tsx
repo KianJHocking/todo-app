@@ -25,7 +25,7 @@ export default function GroupSelector({
 
   return (
     <Select onValueChange={handleValueChange} defaultValue={String(currentGroupId)}>
-      <SelectTrigger className="w-[180px] border-none text-2xl font-semibold focus:ring-0">
+      <SelectTrigger className="w-full border-none text-lg font-semibold focus:ring-0">
         <SelectValue placeholder="Select a group" />
       </SelectTrigger>
       <SelectContent>

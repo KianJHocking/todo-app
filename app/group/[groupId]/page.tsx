@@ -44,8 +44,8 @@ export default async function GroupPage({
 
   return (
     <main className="min-h-screen flex flex-col gap-4 items-center justify-center">
-      <div className="flex flex-col max-w-2xl border rounded-lg shadow-lg p-4">
-        <div className="flex items-center gap-4 pb-4">
+      <div className="w-full max-w-2xl flex flex-col border rounded-lg shadow-lg p-4">
+        <div className="flex flex-col gap-2 pb-4">
           {groups && groups.length > 0 && (
             <GroupSelector groups={groups} currentGroupId={groupId} />
           )}
