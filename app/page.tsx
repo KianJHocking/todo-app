@@ -25,6 +25,10 @@ export default async function Home() {
     .limit(1)
     .single();
 
+  if (groupsError) {
+    console.error("Error fetching group:", groupsError.message);
+  }
+
   if (firstGroup?.id) {
     redirect(`/group/${firstGroup.id}`);
   }

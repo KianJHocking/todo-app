@@ -39,7 +39,7 @@ export default function AddTodo({
     // This cleanup function runs every time the `task` state changes,
     // resetting the timer.
     return () => clearTimeout(debounceTimeout);
-  }, [task, addOptimisticTodo]);
+  }, [task, addOptimisticTodo, groupId]);
 
   return (
     <TextareaAutosize

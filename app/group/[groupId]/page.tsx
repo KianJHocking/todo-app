@@ -7,11 +7,12 @@ import SignOutButton from "@/components/auth/signout-button";
 import GroupSelector from "@/components/todos/GroupSelector"; // This path is correct
 import AddGroup from "@/components/groups/AddGroup";
 
-export default async function GroupPage({
-  params,
-}: {
+interface PageProps {
   params: { groupId: string };
-}) {
+  searchParams: { [key: string]: string | string[] | undefined };
+}
+
+export default async function GroupPage({ params }: PageProps) {
   const supabase = await createClient();
 
   const { data: { user }, error } = await supabase.auth.getUser();
