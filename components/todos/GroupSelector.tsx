@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   Select,
@@ -19,9 +20,9 @@ export default function GroupSelector({
 }) {
   const router = useRouter();
 
-  const handleValueChange = (groupId: string) => {
+  const handleValueChange = useCallback((groupId: string) => {
     router.push(`/group/${groupId}`);
-  };
+  }, [router]);
 
   return (
     <Select onValueChange={handleValueChange} defaultValue={String(currentGroupId)}>
