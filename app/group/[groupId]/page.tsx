@@ -4,26 +4,30 @@ import { createClient } from "@/utils/supabase/server";
 import Todos from "@/components/todos/todos";
 import ClearActions from "@/components/todos/clear-actions";
 import SignOutButton from "@/components/auth/signout-button";
-import GroupSelector from "@/components/todos/GroupSelector"; // This path is correct
+import GroupSelector from "@/components/todos/GroupSelector";
 import AddGroup from "@/components/groups/AddGroup";
 
-interface PageProps {
-  params: { groupId: string };
-  searchParams: { [key: string]: string | string[] | undefined };
+// Define a type for the page props. In Next.js 15+, `params` is a promise.
+interface GroupPageProps {
+  params: Promise<{ groupId: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export default async function GroupPage({ params }: PageProps) {
+export default async function GroupPage({ params }: GroupPageProps) {
   const supabase = await createClient();
 
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
   if (error || !user) {
     redirect("/signin");
   }
 
-  const awaited_params = await params;
-
-  const groupId = parseInt(awaited_params.groupId, 10);
+  // In Next.js 15+, the `params` object is a Promise and must be awaited.
+  const resolvedParams = await params;
+  const groupId = parseInt(resolvedParams.groupId, 10);
 
   // Fetch all groups for the selector
   const { data: groups, error: groupsError } = await supabase
@@ -35,6 +39,7 @@ export default async function GroupPage({ params }: PageProps) {
     console.error("Error fetching groups:", groupsError.message);
   }
 
+  // Fetch todos for the current group
   const { data: todos, error: todosError } = await supabase
     .from("todos")
     .select("*")
@@ -55,7 +60,7 @@ export default async function GroupPage({ params }: PageProps) {
           <AddGroup />
         </div>
         <Todos todos={todos ?? []} groupId={groupId} />
-        <ClearActions />
+        <ClearActions groupId={groupId} />
       </div>
       <SignOutButton />
     </main>

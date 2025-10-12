@@ -14,7 +14,7 @@ export default function Todos({
     (state, newTodo: string) => [
       ...state,
       {
-        id: Math.random().toString(), // Temporary ID
+        id: Math.random(), // Temporary ID
         task: newTodo,
         is_complete: false,
         group_id: groupId,

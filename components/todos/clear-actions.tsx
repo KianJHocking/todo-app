@@ -3,12 +3,13 @@
 import { Button } from "@/components/ui/button";
 import { deleteCompletedTodos, deleteAllTodos } from "@/actions/todos/actions";
 
-export default function ClearActions() {
+export default function ClearActions({ groupId }: { groupId: number }) {
   return (
     <div className="flex items-center gap-2 border-t pt-2">
       <Button
         onClick={async () => {
-          await deleteCompletedTodos();
+          // Optimistically update UI or show loading state here
+          await deleteCompletedTodos(groupId);
         }}
         size="sm"
         variant="outline"
@@ -17,7 +18,8 @@ export default function ClearActions() {
       </Button>
       <Button
         onClick={async () => {
-          await deleteAllTodos();
+          // Optimistically update UI or show loading state here
+          await deleteAllTodos(groupId);
         }}
         className="ml-auto"
         size="sm"

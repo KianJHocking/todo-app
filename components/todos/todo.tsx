@@ -13,7 +13,7 @@ export default function Todo({ todo }: { todo: Todo }) {
         <TodoCheckbox todo={todo} />
         <TodoData todo={todo} />
       </div>
-      <DeleteTodo id={todo.id} />
+      <DeleteTodo id={todo.id} groupId={todo.group_id!} />
     </div>
   );
 }
