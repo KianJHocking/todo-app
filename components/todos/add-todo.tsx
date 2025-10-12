@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useTransition } from "react";
-import { Input } from "@/components/ui/input";
+import TextareaAutosize from "react-textarea-autosize";
 import { addTodo } from "@/actions/todos/actions";
 
 export default function AddTodo({
@@ -32,7 +32,7 @@ export default function AddTodo({
         // Clear the input field.
         setTask("");
       });
-    }, 1000); // 1-second delay
+    }, 3000); // 3-second delay
 
     // This cleanup function runs every time the `task` state changes,
     // resetting the timer.
@@ -40,11 +40,12 @@ export default function AddTodo({
   }, [task, addOptimisticTodo]);
 
   return (
-    <Input
+    <TextareaAutosize
       value={task}
       onChange={(e) => setTask(e.target.value)}
       placeholder="Add new task"
       className="w-full p-0 bg-transparent border-none focus-visible:ring-transparent"
+      minRows={1}
     />
   );
 }
