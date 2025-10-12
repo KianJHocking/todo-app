@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import TextareaAutosize from "react-textarea-autosize";
 import { editTodo } from "@/actions/todos/actions";
-import { Input } from "@/components/ui/input";
 import type { Todo } from "@/lib/interface";
 
 export default function TodoData({ todo }: { todo: Todo }) {
@@ -15,7 +15,7 @@ export default function TodoData({ todo }: { todo: Todo }) {
     setDescription(todo.task);
   }, [todo.task]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = e.target.value;
     setDescription(newValue);
 
@@ -33,10 +33,11 @@ export default function TodoData({ todo }: { todo: Todo }) {
   };
 
   return (
-    <Input
-      className="p-0 border-none focus-visible:ring-transparent"
+    <TextareaAutosize
+      className="w-full resize-none bg-transparent p-0 border-none focus-visible:ring-transparent"
       value={description}
       onChange={handleInputChange}
+      minRows={1}
     />
   );
 }

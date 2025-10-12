@@ -7,7 +7,7 @@ import type { Todo } from "@/lib/interface";
 
 export default async function Todo({ todo }: { todo: Todo }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-800 py-2">
       <form
         className="flex-1 flex items-center gap-2"
         action={async () => {
