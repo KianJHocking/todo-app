@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useTransition } from "react";
 import TextareaAutosize from "react-textarea-autosize";
 import { addTodo } from "@/actions/todos/actions";
 
@@ -12,42 +12,47 @@ export default function AddTodo({
   groupId: number;
 }) {
   const [task, setTask] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
-  useEffect(() => {
-    // Don't do anything if the input is empty.
-    if (task.trim() === "") {
-      return;
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault(); // Prevent new line on Enter
+      (e.currentTarget.form as HTMLFormElement).requestSubmit();
     }
+  };
 
-    // Set a timeout to create the todo after the user stops typing.
-    const debounceTimeout = setTimeout(() => {
-      startTransition(() => {
-        // Optimistically add the todo to the UI.
-        addOptimisticTodo(task);
+  const action = (formData: FormData) => {
+    const taskValue = formData.get("task") as string;
+    if (taskValue.trim() === "") return;
 
-        // Create FormData and call the server action.
-        const formData = new FormData();
-        formData.append("task", task);
-        addTodo(formData, groupId);
+    startTransition(() => {
+      addOptimisticTodo(taskValue);
+      addTodo(formData, groupId);
+      setTask("");
+    });
+  };
 
-        // Clear the input field.
-        setTask("");
-      });
-    }, 3000); // 3-second delay
-
-    // This cleanup function runs every time the `task` state changes,
-    // resetting the timer.
-    return () => clearTimeout(debounceTimeout);
-  }, [task, addOptimisticTodo, groupId]);
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    // Prevent new lines from being manually entered
+    if (task.trim() === "") {
+      setTask(value.replace(/(\r\n|\n|\r)/gm, ""));
+    } else {
+      setTask(value);
+    }
+  };
 
   return (
-    <TextareaAutosize
-      value={task}
-      onChange={(e) => setTask(e.target.value)}
-      placeholder="Add new task"
-      className="w-full p-0 bg-transparent border-none focus-visible:ring-transparent"
-      minRows={1}
-    />
+    <form action={action}>
+      <TextareaAutosize
+        name="task"
+        value={task}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        placeholder="Add new task"
+        className="w-full p-0 bg-transparent border-none focus-visible:ring-transparent"
+        minRows={1}
+      />
+    </form>
   );
 }
