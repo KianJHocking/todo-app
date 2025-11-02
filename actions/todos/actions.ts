@@ -79,26 +79,6 @@ export async function deleteCompletedTodos(groupId: number) {
   revalidatePath(`/group/${groupId}`);
 }
 
-export async function deleteAllTodos(groupId: number) {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { error } = await supabase
-    .from("todos")
-    .delete()
-    .eq("user_id", user?.id)
-    .eq("group_id", groupId);
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  revalidatePath(`/group/${groupId}`);
-}
-
 export async function onCheckChange(todo: Todo) {
   const supabase = await createClient();
 
