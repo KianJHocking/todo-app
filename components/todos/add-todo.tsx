@@ -15,15 +15,18 @@ export default function AddTodo({
   const [task, setTask] = useState("");
   const [, startTransition] = useTransition();
 
-  const action = (formData: FormData) => {
-    const taskValue = formData.get("task") as string;
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const taskValue = task;
     if (taskValue.trim() === "") return;
 
+    setTask("");
     startTransition(() => {
       addOptimisticTodo(taskValue);
-      addTodo(formData, groupId);
-      setTask("");
     });
+    addTodo(formData, groupId);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -31,7 +34,7 @@ export default function AddTodo({
   };
 
   return (
-    <form action={action} className="mt-4">
+    <form onSubmit={handleSubmit} className="mt-4">
       <div className="flex flex-col gap-2">
         <TextareaAutosize
           name="task"
