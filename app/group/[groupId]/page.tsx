@@ -6,6 +6,7 @@ import ClearActions from "@/components/todos/clear-actions";
 import SignOutButton from "@/components/auth/signout-button";
 import GroupSelector from "@/components/todos/GroupSelector";
 import AddGroup from "@/components/groups/AddGroup";
+import DeleteGroup from "@/components/groups/DeleteGroup";
 
 // Define a type for the page props. In Next.js 15+, `params` is a promise.
 interface GroupPageProps {
@@ -57,7 +58,10 @@ export default async function GroupPage({ params }: GroupPageProps) {
           {groups && groups.length > 0 && (
             <GroupSelector groups={groups} currentGroupId={groupId} />
           )}
-          <AddGroup />
+          <div className="flex items-center gap-2">
+            <AddGroup />
+            <DeleteGroup groupId={groupId} />
+          </div>
         </div>
         <Todos todos={todos ?? []} groupId={groupId} />
         <ClearActions groupId={groupId} />

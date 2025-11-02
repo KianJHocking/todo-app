@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
 import { Todo } from "@/lib/interface";
@@ -49,6 +50,33 @@ export async function editTodo(todo: Todo) {
   }
 
   revalidatePath(`/group/${todo.group_id}`);
+}
+
+export async function deleteGroup(groupId: number) {
+  const supabase = await createClient();
+
+  // First, delete all todos in the group.
+  // This is important if you don't have cascading deletes set up in your database.
+  const { error: todosError } = await supabase
+    .from("todos")
+    .delete()
+    .eq("group_id", groupId);
+
+  if (todosError) {
+    throw new Error(`Failed to delete todos for group: ${todosError.message}`);
+  }
+
+  // Then, delete the group itself.
+  const { error: groupError } = await supabase
+    .from("groups")
+    .delete()
+    .eq("id", groupId);
+
+  if (groupError) {
+    throw new Error(`Failed to delete group: ${groupError.message}`);
+  }
+
+  redirect("/"); // Redirect to the homepage after deletion.
 }
 
 export async function deleteTodo(id: number, groupId: number) {
