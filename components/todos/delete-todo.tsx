@@ -17,6 +17,7 @@ export default function DeleteTodo({
       variant="ghost"
       size="icon"
       className="w-4 h-4"
+      disabled={todo.is_pending}
       onClick={() => onDelete(todo.id, todo.group_id!)}
     >
       <IoClose />

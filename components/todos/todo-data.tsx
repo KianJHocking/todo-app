@@ -37,6 +37,7 @@ export default function TodoData({ todo }: { todo: Todo }) {
       className="w-full resize-none bg-transparent p-0 border-none focus-visible:ring-transparent"
       value={description}
       onChange={handleInputChange}
+      readOnly={todo.is_pending}
       minRows={1}
     />
   );
