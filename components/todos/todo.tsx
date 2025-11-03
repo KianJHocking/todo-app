@@ -6,12 +6,14 @@ import DeleteTodo from "./delete-todo";
 
 import type { Todo } from "@/lib/interface";
 
-export default function Todo({
+export default function TodoItem({
   todo,
   onCheckChange,
+  onDelete,
 }: {
   todo: Todo;
   onCheckChange: (todo: Todo) => void;
+  onDelete: (id: number, groupId: number) => void;
 }) {
   return (
     <div className="flex items-center gap-2 border-b border-gray-200 dark:border-gray-800 py-2">
@@ -19,7 +21,7 @@ export default function Todo({
         <TodoCheckbox todo={todo} onCheckChange={onCheckChange} />
         <TodoData todo={todo} />
       </div>
-      <DeleteTodo id={todo.id} groupId={todo.group_id!} />
+      <DeleteTodo todo={todo} onDelete={onDelete} />
     </div>
   );
 }

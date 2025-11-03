@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 
 import Todos from "@/components/todos/todos";
-import ClearActions from "@/components/todos/clear-actions";
 import SignOutButton from "@/components/auth/signout-button";
 import GroupSelector from "@/components/todos/GroupSelector";
 import AddGroup from "@/components/groups/AddGroup";
@@ -64,7 +63,6 @@ export default async function GroupPage({ params }: GroupPageProps) {
           </div>
         </div>
         <Todos todos={todos ?? []} groupId={groupId} />
-        <ClearActions groupId={groupId} />
       </div>
       <SignOutButton />
     </main>

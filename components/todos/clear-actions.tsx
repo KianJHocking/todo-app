@@ -1,18 +1,17 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { deleteCompletedTodos } from "@/actions/todos/actions";
 
-export default function ClearActions({ groupId }: { groupId: number }) {
+export default function ClearActions({
+  groupId,
+  onClear,
+}: {
+  groupId: number;
+  onClear: (groupId: number) => void;
+}) {
   return (
     <div className="flex items-center border-t pt-2">
-      <Button
-        onClick={async () => {
-          // Optimistically update UI or show loading state here
-          await deleteCompletedTodos(groupId);
-        }}
-        variant="outline"
-      >
+      <Button onClick={() => onClear(groupId)} variant="outline">
         Clear Completed Todos
       </Button>
     </div>

@@ -3,17 +3,21 @@
 
 import { Button } from "@/components/ui/button";
 import { IoClose } from "react-icons/io5";
-import { deleteTodo } from "@/actions/todos/actions";
+import type { Todo } from "@/lib/interface";
 
-export default function DeleteTodo({ id, groupId }: { id: number, groupId: number }) {
+export default function DeleteTodo({
+  todo,
+  onDelete,
+}: {
+  todo: Todo;
+  onDelete: (id: number, groupId: number) => void;
+}) {
   return (
     <Button
       variant="ghost"
       size="icon"
       className="w-4 h-4"
-      onClick={async () => {
-        await deleteTodo(id, groupId);
-      }}
+      onClick={() => onDelete(todo.id, todo.group_id!)}
     >
       <IoClose />
     </Button>

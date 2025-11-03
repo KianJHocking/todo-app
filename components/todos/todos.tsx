@@ -1,14 +1,21 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
-import Todo from "./todo";
-import AddTodo from "./add-todo";
+import TodoItem from "./todo";
+import AddTodoForm from "./add-todo";
 import type { Todo as TodoType } from "@/lib/interface";
-import { onCheckChange } from "@/actions/todos/actions";
+import {
+  onCheckChange,
+  deleteTodo,
+  deleteCompletedTodos,
+} from "@/actions/todos/actions";
+import ClearActions from "./clear-actions";
 
-type OptimisticAction =
+export type OptimisticTodoAction =
   | { type: "add"; task: string }
-  | { type: "update"; todo: TodoType };
+  | { type: "update"; todo: TodoType }
+  | { type: "delete"; id: number }
+  | { type: "clear_completed" };
 
 export default function Todos({
   todos,
@@ -17,7 +24,7 @@ export default function Todos({
   const [, startTransition] = useTransition();
   const [optimisticTodos, setOptimisticTodo] = useOptimistic(
     todos,
-    (state: TodoType[], action: OptimisticAction) => {
+    (state: TodoType[], action: OptimisticTodoAction) => {
       if (action.type === "add") {
         return [
           ...state,
@@ -39,6 +46,12 @@ export default function Todos({
             : t
         );
       }
+      if (action.type === "delete") {
+        return state.filter((t) => t.id !== action.id);
+      }
+      if (action.type === "clear_completed") {
+        return state.filter((t) => !t.is_complete);
+      }
       return state;
     }
   );
@@ -53,17 +66,44 @@ export default function Todos({
     });
   };
 
+  const handleDeleteTodo = (id: number, groupId: number) => {
+    startTransition(async () => {
+      setOptimisticTodo({ type: "delete", id });
+      await deleteTodo(id, groupId);
+    });
+  };
+
+  const handleClearCompleted = (groupId: number) => {
+    startTransition(async () => {
+      setOptimisticTodo({ type: "clear_completed" });
+      await deleteCompletedTodos(groupId);
+    });
+  };
+
   return (
-    <div className="flex-1 overflow-auto">
-      <div className="flex flex-col">
+    <>
+      <div className="flex-1 overflow-auto">
+        <div className="flex flex-col">
         {incompleteTodos.map((todo) => (
-          <Todo key={todo.id} todo={todo} onCheckChange={handleCheckChange} />
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              onCheckChange={handleCheckChange}
+              onDelete={handleDeleteTodo}
+            />
         ))}
         {completeTodos.map((todo) => (
-          <Todo key={todo.id} todo={todo} onCheckChange={handleCheckChange} />
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              onCheckChange={handleCheckChange}
+              onDelete={handleDeleteTodo}
+            />
         ))}
-        <AddTodo setOptimisticTodo={setOptimisticTodo} groupId={groupId} />
+          <AddTodoForm setOptimisticTodo={setOptimisticTodo} groupId={groupId} />
+        </div>
       </div>
-    </div>
+      <ClearActions groupId={groupId} onClear={handleClearCompleted} />
+    </>
   );
 }
