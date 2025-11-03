@@ -5,11 +5,14 @@ import { Button } from "@/components/ui/button";
 import TextareaAutosize from "react-textarea-autosize";
 import { addTodo } from "@/actions/todos/actions";
 
+type OptimisticAction =
+  | { type: "add"; task: string }
+  | { type: "update"; todo: any };
 export default function AddTodo({
-  addOptimisticTodo,
+  setOptimisticTodo,
   groupId,
 }: {
-  addOptimisticTodo: (action: string) => void;
+  setOptimisticTodo: (action: OptimisticAction) => void;
   groupId: number;
 }) {
   const [task, setTask] = useState("");
@@ -24,7 +27,7 @@ export default function AddTodo({
 
     setTask("");
     startTransition(() => {
-      addOptimisticTodo(taskValue);
+      setOptimisticTodo({ type: "add", task: taskValue });
     });
     addTodo(formData, groupId);
   };

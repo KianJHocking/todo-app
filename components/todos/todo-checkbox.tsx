@@ -1,10 +1,15 @@
 "use client";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { onCheckChange } from "@/actions/todos/actions";
 import type { Todo } from "@/lib/interface";
 
-export default function TodoCheckbox({ todo }: { todo: Todo }) {
+export default function TodoCheckbox({
+  todo,
+  onCheckChange,
+}: {
+  todo: Todo;
+  onCheckChange: (todo: Todo) => void;
+}) {
   return (
     <Checkbox
       className="mt-0.5 w-5 h-5"
